@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#071315">
+<meta name="description" content="古兰吉涅尔 · 八幕连战。一个 BOSS，八个阶段。挑战整场连战，或在分幕练习中选择任意一幕。">
+<title>八幕连战 · 古兰吉涅尔</title>
+<link rel="icon" href="index.icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--ink:#fff2db;--brass:#e9c484;--edge:#a98c5c;--dark:#061114;--unit:min(1vw,1.777778vh);font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+body{padding:0;margin:0;width:100%;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#040607;color:var(--ink);overscroll-behavior:none}
+button,a{cursor:pointer;font:inherit;color:inherit}
+button{border:none;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid #f3ce88;outline-offset:4px}
+[hidden]{display:none!important}
+#stage{position:relative;width:min(100vw,177.7778vh);width:min(100vw,177.7778dvh);aspect-ratio:16/9;overflow:hidden;container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:none}
+#canvas,#launch,picture,picture img,#fight,#aim{position:absolute;inset:0;width:100%;height:100%;display:block}
+#canvas{outline:0;touch-action:none;background:#09070a}
+#frameInfo{position:absolute;top:.55cqw;left:50%;transform:translateX(-50%);z-index:3;padding:.28em .74em;border-radius:3px;background:#110d12cf;border:1px solid #dfbd7957;pointer-events:none;white-space:nowrap;color:#f7e3c4;font:500 clamp(10px,1cqw,18px)/1.15 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+body[data-scene=fight] canvas,body[data-scene=interlude] canvas{cursor:none!important}
+#launch{background:#061718}
+picture img{pointer-events:none;object-fit:cover}
+#begin{position:absolute;width:32%;top:61%;left:5%;text-align:center}
+#start{position:relative;display:flex;justify-content:space-between;align-items:center;margin:0 auto 2.5%;padding:0 6%;width:78%;height:5.1cqw;min-height:36px;font:700 clamp(17px,2cqw,34px) "Songti SC","SimSun",serif;letter-spacing:.24em;border:1px solid #f1d7a5;box-shadow:inset 0 0 0 3px #320f15,inset 0 0 0 4px #c69c61,0 5px 30px #0005;background:linear-gradient(125deg,#570f1e,#952033 50%,#59111e);transition:.2s}
+#start i{font-size:.46em;font-style:normal;color:var(--brass)}
+#start:hover{filter:brightness(1.3);transform:translateY(-2px)}
+.link{font-size:clamp(11px,1.16cqw,20px);padding:.45em .9em;color:#e6cba1;letter-spacing:.13em;text-shadow:0 2px 5px #000}
+.link:hover{color:#fff}
+.link+.link{border-left:1px solid #a98c5c66}
+#load{padding:1em;max-width:100%;text-align:left;font-size:clamp(12px,1.28cqw,23px);background:#07161ae0;border:1px solid #d0b0795e}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#percent{color:var(--brass);font:1em Georgia,serif}
+#track{margin:1em 0 .4em;height:3px;background:#755d44}
+#track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ae7835,#fff2c7);transition:width .18s}
+#retry{display:block;margin:.4em auto 0;color:white}
+#tools{position:absolute;top:max(2.2cqw,env(safe-area-inset-top));right:max(2.2cqw,env(safe-area-inset-right));display:flex;gap:8px}
+#tools button{font:clamp(12px,1.1cqw,19px) "Microsoft YaHei",sans-serif;height:clamp(32px,3.1cqw,51px);min-width:clamp(32px,3.1cqw,51px);padding:0 .72em;display:grid;place-items:center;color:#f8e7c7;border-radius:4px;background:#0a1011b8;border:1px solid #efd2998a;backdrop-filter:blur(6px)}
+#tools button:hover,#keys[aria-pressed=true]{background:#3d251bee;color:#fddc93}
+dialog{color:var(--ink);background:radial-gradient(ellipse farthest-side at 0% 0%,#1a2628,#0a1417);border:1px solid var(--edge);box-shadow:inset 0 0 0 5px #091517,inset 0 0 0 6px #665443;padding:clamp(22px,4vmin,50px);max-width:min(94%,610px);max-height:90dvh;line-height:1.8;font-size:clamp(13px,1.75vmin,17px)}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+dialog small{font:13px Georgia;letter-spacing:.2em;color:var(--brass)}
+dialog h1{font:700 27px "Songti SC","SimSun",serif;letter-spacing:.12em}
+#close{position:absolute;right:10px;top:10px;width:42px;height:42px;font:31px Georgia}
+dialog p{color:#d7cfbf;margin:.65em 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;border-block:1px solid #9d805777;padding:.75em 0}
+dd{margin:0;text-align:right}
+dt,em,a{color:var(--brass);font-style:normal}
+#fight{touch-action:none;-webkit-touch-callout:none}
+#stick{position:absolute;left:0;width:34%;height:63%;bottom:10%;display:grid;place-items:center;touch-action:none}
+#ring{position:relative;border-radius:50%;border:1px solid #dfcaa18a;box-shadow:0 0 0 4px #15121860,inset 0 0 24px #0007;background:#13111850;width:16cqw;aspect-ratio:1;margin:24% 10% 0 0;display:grid;place-items:center}
+#ring:before{content:"";position:absolute;inset:10%;border:1px dashed #e7cca061;border-radius:50%}
+#ring.run{border-color:#f6d38f;box-shadow:0 0 10px #e09d5055}
+#ring i{border:1px solid #ffedcbb8;border-radius:50%;width:41%;aspect-ratio:1;background:radial-gradient(#c7af819e,#0a0911cc)}
+#fight button{position:absolute;display:grid;place-items:center;touch-action:none;border-radius:50%;font:600 clamp(11px,1.78cqw,23px) "Songti SC","SimSun",serif;aspect-ratio:1;width:8cqw;color:#ffeece;text-shadow:0 1px 3px #000;border:1px solid #efd6a0ab;background:radial-gradient(#372829ad,#0f0e15aa);box-shadow:0 0 0 2px #110c146e,inset 0 0 0 2px #130d1475}
+#fight button.active{background:#8e3036d0;border-color:#fff1ad;color:#fff}
+#fight [data-key=light]{right:11%;bottom:31%;width:9.2cqw}
+#fight [data-key=heavy]{right:2%;bottom:42%;width:8.3cqw}
+#fight [data-key=roll]{right:2%;bottom:22%;width:9cqw;background-color:#224043ac}
+#fight [data-key=block]{right:20.5%;bottom:20%}
+#fight [data-key=drink]{left:2.4%;bottom:49%;width:6.8cqw}
+#fight [data-key=lock],#fight [data-key=next],#fight [data-key=pause]{width:6.1cqw;top:18%;font-size:clamp(11px,1.49cqw,19px)}
+#fight [data-key=lock]{right:2%}
+#fight [data-key=next]{right:9.4%}
+#fight [data-key=pause]{left:66%;top:3.2%;width:max(38px,5cqw)}
+#rotate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#051418ea;text-align:center;color:var(--brass)}
+#rotate b{font:700 27px "Songti SC","SimSun",serif;color:var(--ink);letter-spacing:.18em;padding-top:1em}
+#rotate button{font-size:16px;border:1px solid #a98c5c66;padding:.8em 1em}
+#status{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#121017eb;max-width:90%;width:max-content;padding:.6em 1.1em;font-size:clamp(12px,1.3cqw,17px);pointer-events:none;border:1px solid #ddbb8b66;z-index:10}
+@media(orientation:portrait){body:not([data-playing]) #stage{width:min(100vw,56.25dvh);aspect-ratio:9/16}#begin{left:10%;top:83.2%;width:80%}#start{width:75%;height:12cqw;font-size:5.5cqw;margin-bottom:2.2cqw}#begin .link{font-size:3.3cqw}#begin #load{font-size:3.6cqw}}
+@media(max-width:700px) and (orientation:landscape){#begin{top:58%;width:37%;left:3%}#start{min-height:30px}.link{padding:.35em .65em}}
+</style>
+</head>
+<body>
+<main id="stage">
+<canvas id="canvas" width="1280" height="720" tabindex="0" role="application" aria-label="八幕连战游戏" oncontextmenu="event.preventDefault()"></canvas>
+<output id="frameInfo" hidden aria-label="绘制帧率与画面尺寸" aria-live="off"></output>
+<div id="fight" hidden>
+<div id="aim"></div>
+<div id="stick"><div id="ring"><i></i></div></div>
+<div id="buttons">
+<button data-key="light">轻击</button><button data-key="heavy">重击</button><button data-key="block">格挡</button><button data-key="roll">翻滚</button>
+</div>
+<button data-key="drink">喝药</button>
+<button data-key="lock">锁定</button><button data-key="next">切换</button>
+<button data-key="pause" aria-label="暂停">Ⅱ</button>
+</div>
+<div id="launch">
+<picture><source media="(orientation:portrait)" srcset="portrait.jpg"><img src="poster.jpg" alt="BLACK SOULS II 同人　八幕连战" fetchpriority="high"></picture>
+<div id="begin">
+<div id="first">
+<button id="start"><i>◆</i>进入剧场<i>◆</i></button>
+<button class="link" id="help">操作说明</button><button class="link" id="credit">制作信息</button>
+</div>
+<div id="load" hidden role="status" aria-live="polite">
+<div class="row"><span id="message">正在准备剧场</span><span id="percent"></span></div>
+<div id="track"><span></span></div>
+<button class="link" id="retry" hidden>重新加载</button>
+</div>
+</div>
+</div>
+<nav id="tools" aria-label="屏幕工具"><button id="keys" title="显示或关闭横屏触控" aria-pressed="false">触控</button><button id="big" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3H3V9M15 3H21V9M9 21H3V15M15 21H21V15"/></svg></button></nav>
+</main>
+<div id="rotate" hidden><span>◆</span><b>请横屏游玩</b><p>转动手机即可继续</p><button class="link" id="turn">尝试横屏全屏</button></div>
+<dialog id="dialog"><button id="close" aria-label="关闭">×</button><small>GRAND GUIGNOL　/　WEB 2.3</small>
+<section id="manual"><h1>操作说明</h1>
+<p>从「八幕连战」开场，或在「分幕练习」里直接挑战任意一幕。每幕胜利后落幕、换景，再开幕。进度保存在当前浏览器。</p>
+<dl><dt>移动 · 冲刺</dt><dd>WASD 或方向键 · Shift</dd>
+<dt>轻击 · 重击</dt><dd>鼠标左键或 J · E 或 K</dd>
+<dt>格挡 · 翻滚</dt><dd>鼠标右键或 L · 空格</dd>
+<dt>喝药 · 锁定 · 切换</dt><dd>Q · Tab 或中键 · F 或滚轮</dd>
+<dt>暂停 · 确认</dt><dd>Esc 或 P · Enter</dd>
+<dt>帧率 · 全屏</dt><dd>F2 · F11</dd></dl>
+<p><em>电脑画质</em>　默认「自适应」按窗口和屏幕缩放调整清晰度。打开「游戏设置」可选「精细」固定全分辨率并开启抗锯齿，或用「流畅」减轻显卡负担。</p>
+<p><em>手柄</em>　左摇杆移动，X 轻击，Y 重击，LB 格挡，B 翻滚，十字键上喝药。</p>
+<p><em>触屏</em>　横屏后点选菜单。左摇杆推到外圈可冲刺，右侧可同时按住格挡并点重击。解除锁定后滑动空白处转动镜头。</p>
+</section>
+<section id="about" hidden><h1>古兰吉涅尔 · 八幕</h1>
+<p>BLACK SOULS II 非官方同人作品。以剧场为舞台的第三人称动作游戏。封面为根据游戏角色创作的宣传插画。</p>
+<p>使用 Godot 4.8 制作。场景、音乐与音效来自游戏工程。中文字体取自 Noto Sans SC、Noto Serif SC，使用 SIL Open Font License 1.1。</p>
+<p id="notices"><a target="_blank" rel="noopener" href="credits.html">查看引擎、字体及攻击音效的来源和许可</a></p>
+<p>进度仅存在当前设备和浏览器，清除网站数据可能丢失进度。内置浏览器无法运行时，请换新版 Edge、Chrome 或 Safari 打开。</p>
+</section>
+</dialog>
+<div id="status" hidden></div>
+<noscript>请在启用了 JavaScript 的浏览器中打开游戏。</noscript>
+<script src="index.js?v=8784d3655ff5"></script>
+
+<script>const DATA={"index.wasm":{"size":32012415,"parts":[["asset-a19db58e2aac33ce.js",6291456,"a19db58e2aac33ce2116b5525e810e0a2e9bf6a21c39cf58eb4a9892f3140f33"],["asset-43c3e0fb99314c28.js",3273163,"43c3e0fb99314c28436b5a607918d0435ae581a65bcfdafd62050a510f001640"]]},"index.pck":{"size":34232028,"parts":[["asset-8d65c79abd0c4495.js",6291456,"8d65c79abd0c449540069ea83540da06eeb81fd75c33616fd02f32ec0a35e83f"],["asset-084e745c47c7c6e7.js",6291456,"084e745c47c7c6e70f252d1d0fcd15fc740047e0b1bafc877b52a4ac2d0906d7"],["asset-f366ffb9e607fcb8.js",6291456,"f366ffb9e607fcb81b5e4c896c41bed3556e6d300d43b67765702f500459b5b3"],["asset-1c91bef79a5d29ee.js",6291456,"1c91bef79a5d29ee1bdc1d98bf3082ddf0f241e211f698291867f749f58737ed"],["asset-b417473bc652c3e9.js",6291456,"b417473bc652c3e9efa87f41bea189e3bbdfbb0bfbcb0587a9a48d33a222242b"],["asset-3c92d86d897d9be4.js",878649,"3c92d86d897d9be4a452752a241e2e28371eb7b0537fe31a1c2844a77c996759"]]}};const EMBEDDED=false;
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('canvas'), body=document.body, music=new Audio(), portrait=matchMedia('(orientation:portrait)');
+const coarse=matchMedia('(any-pointer:coarse)');
+const phoneGPU=matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0;
+let resTimer=0;
+function fitScreen(){
+  const box=$('stage').getBoundingClientRect();
+  const nativePixels=Math.round(box.width*(window.devicePixelRatio||1));
+  // Always use an integer 16:9 backing buffer independent of the CSS pixel
+  // count. Only 3D shading may be scaled down by the in-game quality menu.
+  const target=Math.min(phoneGPU?1440:3840,Math.max(phoneGPU?960:1280,nativePixels));
+  const n=Math.round(target/16);
+  if(canvas.width!==16*n||canvas.height!==9*n){canvas.width=16*n;canvas.height=9*n}
+}
+function requestFit(){clearTimeout(resTimer);resTimer=setTimeout(()=>{if(started&&!lost)fitScreen()},145)}
+window.addEventListener('resize',requestFit,{passive:true});
+window.visualViewport?.addEventListener('resize',requestFit,{passive:true});
+new ResizeObserver(requestFit).observe($('stage'));
+function watchDPR(){
+  const query=matchMedia('(resolution: '+(devicePixelRatio||1)+'dppx)');
+  query.addEventListener('change',()=>{requestFit();watchDPR()},{once:true})
+}
+watchDPR();
+let touch=coarse.matches, playing=false, started=false, loading=false, scene='', chapter=0, callback=null, engine=null;
+let audioUrl='', failTimer, noticeId, lost=false, saveFault=false;
+let bytesDone=0, total=Object.values(DATA).flatMap(v=>v.parts).reduce((n,p)=>n+p[1],0);
+const SAVE='guignol2.2/'+(EMBEDDED?'local':location.pathname.replace(/index\.html$/,''));
+function notify(s,t=3400){clearTimeout(noticeId);$('status').textContent=s;$('status').hidden=false;noticeId=setTimeout(()=>$('status').hidden=true,t)}
+function progress(msg,n){$('message').textContent=msg;$('percent').textContent=Math.round(n)+'%';$('track').firstElementChild.style.width=n+'%'}
+function stop(msg){
+  $('first').hidden=true;$('load').hidden=false;$('track').hidden=true;$('retry').hidden=false;$('percent').textContent='';
+  $('message').textContent=msg;$('launch').hidden=false;$('rotate').hidden=true;$('fight').hidden=true;$('tools').hidden=true;
+  clearTimeout(failTimer);music.pause();delete body.dataset.playing;loading=false;playing=false;lost=true;
+}
+function embeddedBlob(name,type){
+  const node=$('data-'+name);
+  if(!node)throw Error('缺少文件 '+name);
+  const s=node.textContent, parts=[];
+  for(let p=0;p<s.length;p+=262144){
+    const one=s.slice(p,p+262144);
+    if(Uint8Array.fromBase64)parts.push(Uint8Array.fromBase64(one));
+    else{const b=atob(one), arr=new Uint8Array(b.length);for(let j=0;j<b.length;j++)arr[j]=b.charCodeAt(j);parts.push(arr)}
+  }
+  return new Blob(parts,{type})
+}
+const urlMap=new Map();
+function localUrl(name,type){
+  if(!EMBEDDED)return name;
+  if(!urlMap.has(name))urlMap.set(name,URL.createObjectURL(embeddedBlob(name,type)));
+  return urlMap.get(name)
+}
+function track(size){
+  bytesDone+=size;
+  const ratio=Math.min(1,bytesDone/total);
+  progress(ratio===1?'正在布置舞台':(EMBEDDED?'正在展开资源':'正在加载资源'),3+ratio*85)
+}
+const integrity={"asset-a19db58e2aac33ce.js": "sha256-GrCUktaYWS/ib21M86dUQBEKID3JThjqMX157N1STks=", "asset-43c3e0fb99314c28.js": "sha256-RZazJLa9zUiP2OAmZPhHdlXE1SIQedDrHnYrdXm9G7Y=", "asset-8d65c79abd0c4495.js": "sha256-/jNptRWdj1Tl7d1jVGTmitCPhIkw682e4qIQ2GsXIU0=", "asset-084e745c47c7c6e7.js": "sha256-3719jym2xSxGPJY9kf4oNzTasFUBP5MP1e4KpUE3XDg=", "asset-f366ffb9e607fcb8.js": "sha256-v8AZVZBTRzKHa2fdHSZGqg4txs75ZFaj8ha0/zo1xRQ=", "asset-1c91bef79a5d29ee.js": "sha256-OJNd2frYbKI4E5uDagl1/JbFWwUlUIeYj2v50ZE26w0=", "asset-b417473bc652c3e9.js": "sha256-/RKN2AhVNTNDSnk1r8pVPdwwWZjgOea3agX5ymzwDA8=", "asset-3c92d86d897d9be4.js": "sha256-5TDOJF4bOnaykv+Y+ROUdUEPsA5udSRo65DDvsnHrSE="};
+const pending=new Map();
+window.guiChunk=(key,b64)=>{
+  const record=pending.get(key);
+  if(record)record.deliver(b64);
+};
+function readChunk(name,hash){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    const cleanup=()=>{pending.delete(name);script.remove();clearTimeout(timer)};
+    const fail=()=>{cleanup();reject(Error('未能读取 '+name))};
+    const timer=setTimeout(fail,95000);
+    pending.set(name,{deliver:s=>{cleanup();resolve(s)}});
+    if(location.protocol!=='file:')script.integrity=integrity[name];
+    script.onerror=fail;
+    script.onload=()=>{if(pending.has(name))fail()};
+    script.src=name;
+    document.head.appendChild(script);
+  });
+}
+async function part([name,size,hash]){
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const s=await readChunk(name,hash);
+      const data=new Uint8Array(size);
+      let offset=0;
+      for(let n=0;n<s.length;n+=262144){
+        const slice=s.slice(n,n+262144);
+        if(Uint8Array.fromBase64){
+          const piece=Uint8Array.fromBase64(slice);data.set(piece,offset);offset+=piece.length;
+        }else{
+          const b=atob(slice);for(let i=0;i<b.length;i++)data[offset++]=b.charCodeAt(i);
+        }
+      }
+      if(offset!==size)throw Error('资源长度错误');
+      if(crypto.subtle){
+        const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+        if(Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('')!==hash)throw Error('校验失败');
+      }
+      track(size);
+      return data;
+    }catch(e){
+      if(attempt===2)throw e;
+      await new Promise(r=>setTimeout(r,500*(attempt+1)));
+    }
+  }
+}
+const fetching=new Map();
+window.GuignolAssets={
+  preferGPU(fallback){return phoneGPU?fallback:'high-performance'},
+  stageShader(source){
+    if(!source.startsWith('#version 300 es')||!source.includes('#define MAX_FORWARD_LIGHTS '))return source;
+    const names=['DISABLE_LIGHT_AREA','DISABLE_LIGHT_SPOT','DISABLE_LIGHTMAP'];
+    if(source.includes('#define MODE_UNSHADED'))names.push('DISABLE_LIGHT_OMNI','DISABLE_LIGHT_DIRECTIONAL');
+    let defs='';
+    for(const name of names)if(!source.includes('#define '+name))defs+='#define '+name+'\n';
+    const pos=source.indexOf('\n')+1;
+    return defs?source.slice(0,pos)+defs+source.slice(pos):source
+  },
+  worklet:name=>({"index.audio.position.worklet.js": "data:text/javascript;base64,LyoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqLwovKiAgZ29kb3QuYXVkaW8ucG9zaXRpb24ud29ya2xldC5qcyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICovCi8qKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKi8KLyogICAgICAgICAgICAgICAgICAgICAgICAgVGhpcyBmaWxlIGlzIHBhcnQgb2Y6ICAgICAgICAgICAgICAgICAgICAgICAgICAqLwovKiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgR09ET1QgRU5HSU5FICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICovCi8qICAgICAgICAgICAgICAgICAgICAgICAgaHR0cHM6Ly9nb2RvdGVuZ2luZS5vcmcgICAgICAgICAgICAgICAgICAgICAgICAgKi8KLyoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqLwovKiBDb3B5cmlnaHQgKGMpIDIwMTQtcHJlc2VudCBHb2RvdCBFbmdpbmUgY29udHJpYnV0b3JzIChzZWUgQVVUSE9SUy5tZCkuICovCi8qIENvcHlyaWdodCAoYykgMjAwNy0yMDE0IEp1YW4gTGluaWV0c2t5LCBBcmllbCBNYW56dXIuICAgICAgICAgICAgICAgICAgKi8KLyogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAqLwovKiBQZXJtaXNzaW9uIGlzIGhlcmVieSBncmFudGVkLCBmcmVlIG9mIGNoYXJnZSwgdG8gYW55IHBlcnNvbiBvYnRhaW5pbmcgICovCi8qIGEgY29weSBvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAgICAgICAgKi8KLyogIlNvZnR3YXJlIiksIHRvIGRlYWwgaW4gdGhlIFNvZnR3YXJlIHdpdGhvdXQgcmVzdHJpY3Rpb24sIGluY2x1ZGluZyAgICAqLwovKiB3aXRob3V0IGxpbWl0YXRpb24gdGhlIHJpZ2h0cyB0byB1c2UsIGNvcHksIG1vZGlmeSwgbWVyZ2UsIHB1Ymxpc2gsICAgICovCi8qIGRpc3RyaWJ1dGUsIHN1YmxpY2Vuc2UsIGFuZC9vciBzZWxsIGNvcGllcyBvZiB0aGUgU29mdHdhcmUsIGFuZCB0byAgICAgKi8KLyogcGVybWl0IHBlcnNvbnMgdG8gd2hvbSB0aGUgU29mdHdhcmUgaXMgZnVybmlzaGVkIHRvIGRvIHNvLCBzdWJqZWN0IHRvICAqLwovKiB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICovCi8qICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKi8KLyogVGhlIGFib3ZlIGNvcHlyaWdodCBub3RpY2UgYW5kIHRoaXMgcGVybWlzc2lvbiBub3RpY2Ugc2hhbGwgYmUgICAgICAgICAqLwovKiBpbmNsdWRlZCBpbiBhbGwgY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4gICAgICAgICovCi8qICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKi8KLyogVEhFIFNPRlRXQVJFIElTIFBST1ZJREVEICJBUyBJUyIsIFdJVEhPVVQgV0FSUkFOVFkgT0YgQU5ZIEtJTkQsICAgICAgICAqLwovKiBFWFBSRVNTIE9SIElNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgICAgICovCi8qIE1FUkNIQU5UQUJJTElUWSwgRklUTkVTUyBGT1IgQSBQQVJUSUNVTEFSIFBVUlBPU0UgQU5EIE5PTklORlJJTkdFTUVOVC4gKi8KLyogSU4gTk8gRVZFTlQgU0hBTEwgVEhFIEFVVEhPUlMgT1IgQ09QWVJJR0hUIEhPTERFUlMgQkUgTElBQkxFIEZPUiBBTlkgICAqLwovKiBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUiBMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCAgICovCi8qIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HIEZST00sIE9VVCBPRiBPUiBJTiBDT05ORUNUSU9OIFdJVEggVEhFICAgICAgKi8KLyogU09GVFdBUkUgT1IgVEhFIFVTRSBPUiBPVEhFUiBERUFMSU5HUyBJTiBUSEUgU09GVFdBUkUuICAgICAgICAgICAgICAgICAqLwovKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKiovCgpjbGFzcyBHb2RvdFBvc2l0aW9uUmVwb3J0aW5nUHJvY2Vzc29yIGV4dGVuZHMgQXVkaW9Xb3JrbGV0UHJvY2Vzc29yIHsKCXN0YXRpYyBnZXQgcGFyYW1ldGVyRGVzY3JpcHRvcnMoKSB7CgkJcmV0dXJuIFsKCQkJewoJCQkJbmFtZTogJ2lkJywKCQkJCWRlZmF1bHRWYWx1ZTogMCwKCQkJCW1pblZhbHVlOiAwLAoJCQkJbWF4VmFsdWU6IDE2Nzc3MjE1LAoJCQkJYXV0b21hdGlvblJhdGU6ICdrLXJhdGUnLAoJCQl9LAoJCQl7CgkJCQluYW1lOiAnc2NhbGUnLAoJCQkJZGVmYXVsdFZhbHVlOiAxLAoJCQkJbWluVmFsdWU6IDAsCgkJCQltYXhWYWx1ZTogNCwKCQkJCWF1dG9tYXRpb25SYXRlOiAnay1yYXRlJywKCQkJfSwKCQldOwoJfQoKCXByb2Nlc3MoaW5wdXRzLCBfb3V0cHV0cywgcGFyYW1ldGVycykgewoJCWlmIChpbnB1dHMubGVuZ3RoID4gMCkgewoJCQljb25zdCBpbnB1dCA9IGlucHV0c1swXTsKCQkJaWYgKGlucHV0Lmxlbmd0aCA+IDApIHsKCQkJCWNvbnN0IHNpemUgPSBpbnB1dFswXS5sZW5ndGggKiBwYXJhbWV0ZXJzWydzY2FsZSddWzBdOwoJCQkJdGhpcy5wb3J0LnBvc3RNZXNzYWdlKFtwYXJhbWV0ZXJzWydpZCddWzBdLCBzaXplXSk7CgkJCX0KCQl9CgkJcmV0dXJuIHRydWU7Cgl9Cn0KCnJlZ2lzdGVyUHJvY2Vzc29yKCdnb2RvdC1wb3NpdGlvbi1yZXBvcnRpbmctcHJvY2Vzc29yJywgR29kb3RQb3NpdGlvblJlcG9ydGluZ1Byb2Nlc3Nvcik7Cg==", "index.audio.worklet.js": "data:text/javascript;base64,LyoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqLwovKiAgYXVkaW8ud29ya2xldC5qcyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICovCi8qKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKi8KLyogICAgICAgICAgICAgICAgICAgICAgICAgVGhpcyBmaWxlIGlzIHBhcnQgb2Y6ICAgICAgICAgICAgICAgICAgICAgICAgICAqLwovKiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgR09ET1QgRU5HSU5FICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICovCi8qICAgICAgICAgICAgICAgICAgICAgICAgaHR0cHM6Ly9nb2RvdGVuZ2luZS5vcmcgICAgICAgICAgICAgICAgICAgICAgICAgKi8KLyoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqLwovKiBDb3B5cmlnaHQgKGMpIDIwMTQtcHJlc2VudCBHb2RvdCBFbmdpbmUgY29udHJpYnV0b3JzIChzZWUgQVVUSE9SUy5tZCkuICovCi8qIENvcHlyaWdodCAoYykgMjAwNy0yMDE0IEp1YW4gTGluaWV0c2t5LCBBcmllbCBNYW56dXIuICAgICAgICAgICAgICAgICAgKi8KLyogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAqLwovKiBQZXJtaXNzaW9uIGlzIGhlcmVieSBncmFudGVkLCBmcmVlIG9mIGNoYXJnZSwgdG8gYW55IHBlcnNvbiBvYnRhaW5pbmcgICovCi8qIGEgY29weSBvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAgICAgICAgKi8KLyogIlNvZnR3YXJlIiksIHRvIGRlYWwgaW4gdGhlIFNvZnR3YXJlIHdpdGhvdXQgcmVzdHJpY3Rpb24sIGluY2x1ZGluZyAgICAqLwovKiB3aXRob3V0IGxpbWl0YXRpb24gdGhlIHJpZ2h0cyB0byB1c2UsIGNvcHksIG1vZGlmeSwgbWVyZ2UsIHB1Ymxpc2gsICAgICovCi8qIGRpc3RyaWJ1dGUsIHN1YmxpY2Vuc2UsIGFuZC9vciBzZWxsIGNvcGllcyBvZiB0aGUgU29mdHdhcmUsIGFuZCB0byAgICAgKi8KLyogcGVybWl0IHBlcnNvbnMgdG8gd2hvbSB0aGUgU29mdHdhcmUgaXMgZnVybmlzaGVkIHRvIGRvIHNvLCBzdWJqZWN0IHRvICAqLwovKiB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICovCi8qICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKi8KLyogVGhlIGFib3ZlIGNvcHlyaWdodCBub3RpY2UgYW5kIHRoaXMgcGVybWlzc2lvbiBub3RpY2Ugc2hhbGwgYmUgICAgICAgICAqLwovKiBpbmNsdWRlZCBpbiBhbGwgY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4gICAgICAgICovCi8qICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKi8KLyogVEhFIFNPRlRXQVJFIElTIFBST1ZJREVEICJBUyBJUyIsIFdJVEhPVVQgV0FSUkFOVFkgT0YgQU5ZIEtJTkQsICAgICAgICAqLwovKiBFWFBSRVNTIE9SIElNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgICAgICovCi8qIE1FUkNIQU5UQUJJTElUWSwgRklUTkVTUyBGT1IgQSBQQVJUSUNVTEFSIFBVUlBPU0UgQU5EIE5PTklORlJJTkdFTUVOVC4gKi8KLyogSU4gTk8gRVZFTlQgU0hBTEwgVEhFIEFVVEhPUlMgT1IgQ09QWVJJR0hUIEhPTERFUlMgQkUgTElBQkxFIEZPUiBBTlkgICAqLwovKiBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUiBMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCAgICovCi8qIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HIEZST00sIE9VVCBPRiBPUiBJTiBDT05ORUNUSU9OIFdJVEggVEhFICAgICAgKi8KLyogU09GVFdBUkUgT1IgVEhFIFVTRSBPUiBPVEhFUiBERUFMSU5HUyBJTiBUSEUgU09GVFdBUkUuICAgICAgICAgICAgICAgICAqLwovKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKiovCgpjbGFzcyBSaW5nQnVmZmVyIHsKCWNvbnN0cnVjdG9yKHBfYnVmZmVyLCBwX3N0YXRlLCBwX3RocmVhZHMpIHsKCQl0aGlzLmJ1ZmZlciA9IHBfYnVmZmVyOwoJCXRoaXMuYXZhaWwgPSBwX3N0YXRlOwoJCXRoaXMudGhyZWFkcyA9IHBfdGhyZWFkczsKCQl0aGlzLnJwb3MgPSAwOwoJCXRoaXMud3BvcyA9IDA7Cgl9CgoJZGF0YV9sZWZ0KCkgewoJCXJldHVybiB0aGlzLnRocmVhZHMgPyBBdG9taWNzLmxvYWQodGhpcy5hdmFpbCwgMCkgOiB0aGlzLmF2YWlsOwoJfQoKCXNwYWNlX2xlZnQoKSB7CgkJcmV0dXJuIHRoaXMuYnVmZmVyLmxlbmd0aCAtIHRoaXMuZGF0YV9sZWZ0KCk7Cgl9CgoJcmVhZChvdXRwdXQpIHsKCQljb25zdCBzaXplID0gdGhpcy5idWZmZXIubGVuZ3RoOwoJCWxldCBmcm9tID0gMDsKCQlsZXQgdG9fd3JpdGUgPSBvdXRwdXQubGVuZ3RoOwoJCWlmICh0aGlzLnJwb3MgKyB0b193cml0ZSA+IHNpemUpIHsKCQkJY29uc3QgaGlnaCA9IHNpemUgLSB0aGlzLnJwb3M7CgkJCW91dHB1dC5zZXQodGhpcy5idWZmZXIuc3ViYXJyYXkodGhpcy5ycG9zLCBzaXplKSk7CgkJCWZyb20gPSBoaWdoOwoJCQl0b193cml0ZSAtPSBoaWdoOwoJCQl0aGlzLnJwb3MgPSAwOwoJCX0KCQlpZiAodG9fd3JpdGUpIHsKCQkJb3V0cHV0LnNldCh0aGlzLmJ1ZmZlci5zdWJhcnJheSh0aGlzLnJwb3MsIHRoaXMucnBvcyArIHRvX3dyaXRlKSwgZnJvbSk7CgkJfQoJCXRoaXMucnBvcyArPSB0b193cml0ZTsKCQlpZiAodGhpcy50aHJlYWRzKSB7CgkJCUF0b21pY3MuYWRkKHRoaXMuYXZhaWwsIDAsIC1vdXRwdXQubGVuZ3RoKTsKCQkJQXRvbWljcy5ub3RpZnkodGhpcy5hdmFpbCwgMCk7CgkJfSBlbHNlIHsKCQkJdGhpcy5hdmFpbCAtPSBvdXRwdXQubGVuZ3RoOwoJCX0KCX0KCgl3cml0ZShwX2J1ZmZlcikgewoJCWNvbnN0IHRvX3dyaXRlID0gcF9idWZmZXIubGVuZ3RoOwoJCWNvbnN0IG13ID0gdGhpcy5idWZmZXIubGVuZ3RoIC0gdGhpcy53cG9zOwoJCWlmIChtdyA+PSB0b193cml0ZSkgewoJCQl0aGlzLmJ1ZmZlci5zZXQocF9idWZmZXIsIHRoaXMud3Bvcyk7CgkJCXRoaXMud3BvcyArPSB0b193cml0ZTsKCQkJaWYgKG13ID09PSB0b193cml0ZSkgewoJCQkJdGhpcy53cG9zID0gMDsKCQkJfQoJCX0gZWxzZSB7CgkJCWNvbnN0IGhpZ2ggPSBwX2J1ZmZlci5zdWJhcnJheSgwLCBtdyk7CgkJCWNvbnN0IGxvdyA9IHBfYnVmZmVyLnN1YmFycmF5KG13KTsKCQkJdGhpcy5idWZmZXIuc2V0KGhpZ2gsIHRoaXMud3Bvcyk7CgkJCXRoaXMuYnVmZmVyLnNldChsb3cpOwoJCQl0aGlzLndwb3MgPSBsb3cubGVuZ3RoOwoJCX0KCQlpZiAodGhpcy50aHJlYWRzKSB7CgkJCUF0b21pY3MuYWRkKHRoaXMuYXZhaWwsIDAsIHRvX3dyaXRlKTsKCQkJQXRvbWljcy5ub3RpZnkodGhpcy5hdmFpbCwgMCk7CgkJfSBlbHNlIHsKCQkJdGhpcy5hdmFpbCArPSB0b193cml0ZTsKCQl9Cgl9Cn0KCmNsYXNzIEdvZG90UHJvY2Vzc29yIGV4dGVuZHMgQXVkaW9Xb3JrbGV0UHJvY2Vzc29yIHsKCWNvbnN0cnVjdG9yKCkgewoJCXN1cGVyKCk7CgkJdGhpcy50aHJlYWRzID0gZmFsc2U7CgkJdGhpcy5ydW5uaW5nID0gdHJ1ZTsKCQl0aGlzLmxvY2sgPSBudWxsOwoJCXRoaXMubm90aWZpZXIgPSBudWxsOwoJCXRoaXMub3V0cHV0ID0gbnVsbDsKCQl0aGlzLm91dHB1dF9idWZmZXIgPSBuZXcgRmxvYXQzMkFycmF5KCk7CgkJdGhpcy5pbnB1dCA9IG51bGw7CgkJdGhpcy5pbnB1dF9idWZmZXIgPSBuZXcgRmxvYXQzMkFycmF5KCk7CgkJdGhpcy5wb3J0Lm9ubWVzc2FnZSA9IChldmVudCkgPT4gewoJCQljb25zdCBjbWQgPSBldmVudC5kYXRhWydjbWQnXTsKCQkJY29uc3QgZGF0YSA9IGV2ZW50LmRhdGFbJ2RhdGEnXTsKCQkJdGhpcy5wYXJzZV9tZXNzYWdlKGNtZCwgZGF0YSk7CgkJfTsKCX0KCglwcm9jZXNzX25vdGlmeSgpIHsKCQlpZiAodGhpcy5ub3RpZmllcikgewoJCQlBdG9taWNzLmFkZCh0aGlzLm5vdGlmaWVyLCAwLCAxKTsKCQkJQXRvbWljcy5ub3RpZnkodGhpcy5ub3RpZmllciwgMCk7CgkJfQoJfQoKCXBhcnNlX21lc3NhZ2UocF9jbWQsIHBfZGF0YSkgewoJCWlmIChwX2NtZCA9PT0gJ3N0YXJ0JyAmJiBwX2RhdGEpIHsKCQkJY29uc3Qgc3RhdGUgPSBwX2RhdGFbMF07CgkJCWxldCBpZHggPSAwOwoJCQl0aGlzLnRocmVhZHMgPSB0cnVlOwoJCQl0aGlzLmxvY2sgPSBzdGF0ZS5zdWJhcnJheShpZHgsICsraWR4KTsKCQkJdGhpcy5ub3RpZmllciA9IHN0YXRlLnN1YmFycmF5KGlkeCwgKytpZHgpOwoJCQljb25zdCBhdmFpbF9pbiA9IHN0YXRlLnN1YmFycmF5KGlkeCwgKytpZHgpOwoJCQljb25zdCBhdmFpbF9vdXQgPSBzdGF0ZS5zdWJhcnJheShpZHgsICsraWR4KTsKCQkJdGhpcy5pbnB1dCA9IG5ldyBSaW5nQnVmZmVyKHBfZGF0YVsxXSwgYXZhaWxfaW4sIHRydWUpOwoJCQl0aGlzLm91dHB1dCA9IG5ldyBSaW5nQnVmZmVyKHBfZGF0YVsyXSwgYXZhaWxfb3V0LCB0cnVlKTsKCQl9IGVsc2UgaWYgKHBfY21kID09PSAnc3RvcCcpIHsKCQkJdGhpcy5ydW5uaW5nID0gZmFsc2U7CgkJCXRoaXMub3V0cHV0ID0gbnVsbDsKCQkJdGhpcy5pbnB1dCA9IG51bGw7CgkJCXRoaXMubG9jayA9IG51bGw7CgkJCXRoaXMubm90aWZpZXIgPSBudWxsOwoJCX0gZWxzZSBpZiAocF9jbWQgPT09ICdzdGFydF9ub3RocmVhZHMnKSB7CgkJCXRoaXMub3V0cHV0ID0gbmV3IFJpbmdCdWZmZXIocF9kYXRhWzBdLCBwX2RhdGFbMF0ubGVuZ3RoLCBmYWxzZSk7CgkJfSBlbHNlIGlmIChwX2NtZCA9PT0gJ2NodW5rJykgewoJCQl0aGlzLm91dHB1dC53cml0ZShwX2RhdGEpOwoJCX0KCX0KCglzdGF0aWMgYXJyYXlfaGFzX2RhdGEoYXJyKSB7CgkJcmV0dXJuIGFyci5sZW5ndGggJiYgYXJyWzBdLmxlbmd0aCAmJiBhcnJbMF1bMF0ubGVuZ3RoOwoJfQoKCXByb2Nlc3MoaW5wdXRzLCBvdXRwdXRzLCBwYXJhbWV0ZXJzKSB7CgkJaWYgKCF0aGlzLnJ1bm5pbmcpIHsKCQkJcmV0dXJuIGZhbHNlOyAvLyBTdG9wIHByb2Nlc3NpbmcuCgkJfQoJCWlmICh0aGlzLm91dHB1dCA9PT0gbnVsbCkgewoJCQlyZXR1cm4gdHJ1ZTsgLy8gTm90IHJlYWR5IHlldCwga2VlcCBwcm9jZXNzaW5nLgoJCX0KCQljb25zdCBwcm9jZXNzX2lucHV0ID0gR29kb3RQcm9jZXNzb3IuYXJyYXlfaGFzX2RhdGEoaW5wdXRzKTsKCQlpZiAocHJvY2Vzc19pbnB1dCkgewoJCQljb25zdCBpbnB1dCA9IGlucHV0c1swXTsKCQkJY29uc3QgY2h1bmsgPSBpbnB1dFswXS5sZW5ndGggKiBpbnB1dC5sZW5ndGg7CgkJCWlmICh0aGlzLmlucHV0X2J1ZmZlci5sZW5ndGggIT09IGNodW5rKSB7CgkJCQl0aGlzLmlucHV0X2J1ZmZlciA9IG5ldyBGbG9hdDMyQXJyYXkoY2h1bmspOwoJCQl9CgkJCWlmICghdGhpcy50aHJlYWRzKSB7CgkJCQlHb2RvdFByb2Nlc3Nvci53cml0ZV9pbnB1dCh0aGlzLmlucHV0X2J1ZmZlciwgaW5wdXQpOwoJCQkJdGhpcy5wb3J0LnBvc3RNZXNzYWdlKHsgJ2NtZCc6ICdpbnB1dCcsICdkYXRhJzogdGhpcy5pbnB1dF9idWZmZXIgfSk7CgkJCX0gZWxzZSBpZiAodGhpcy5pbnB1dC5zcGFjZV9sZWZ0KCkgPj0gY2h1bmspIHsKCQkJCUdvZG90UHJvY2Vzc29yLndyaXRlX2lucHV0KHRoaXMuaW5wdXRfYnVmZmVyLCBpbnB1dCk7CgkJCQl0aGlzLmlucHV0LndyaXRlKHRoaXMuaW5wdXRfYnVmZmVyKTsKCQkJfSBlbHNlIHsKCQkJCS8vIHRoaXMucG9ydC5wb3N0TWVzc2FnZSgnSW5wdXQgYnVmZmVyIGlzIGZ1bGwhIFNraXBwaW5nIGlucHV0IGZyYW1lLicpOyAvLyBVbmNvbW1lbnQgdGhpcyBsaW5lIHRvIGRlYnVnIGlucHV0IGJ1ZmZlci4KCQkJfQoJCX0KCQljb25zdCBwcm9jZXNzX291dHB1dCA9IEdvZG90UHJvY2Vzc29yLmFycmF5X2hhc19kYXRhKG91dHB1dHMpOwoJCWlmIChwcm9jZXNzX291dHB1dCkgewoJCQljb25zdCBvdXRwdXQgPSBvdXRwdXRzWzBdOwoJCQljb25zdCBjaHVuayA9IG91dHB1dFswXS5sZW5ndGggKiBvdXRwdXQubGVuZ3RoOwoJCQlpZiAodGhpcy5vdXRwdXRfYnVmZmVyLmxlbmd0aCAhPT0gY2h1bmspIHsKCQkJCXRoaXMub3V0cHV0X2J1ZmZlciA9IG5ldyBGbG9hdDMyQXJyYXkoY2h1bmspOwoJCQl9CgkJCWlmICh0aGlzLm91dHB1dC5kYXRhX2xlZnQoKSA+PSBjaHVuaykgewoJCQkJdGhpcy5vdXRwdXQucmVhZCh0aGlzLm91dHB1dF9idWZmZXIpOwoJCQkJR29kb3RQcm9jZXNzb3Iud3JpdGVfb3V0cHV0KG91dHB1dCwgdGhpcy5vdXRwdXRfYnVmZmVyKTsKCQkJCWlmICghdGhpcy50aHJlYWRzKSB7CgkJCQkJdGhpcy5wb3J0LnBvc3RNZXNzYWdlKHsgJ2NtZCc6ICdyZWFkJywgJ2RhdGEnOiBjaHVuayB9KTsKCQkJCX0KCQkJfSBlbHNlIHsKCQkJCS8vIHRoaXMucG9ydC5wb3N0TWVzc2FnZSgnT3V0cHV0IGJ1ZmZlciBoYXMgbm90IGVub3VnaCBmcmFtZXMhIFNraXBwaW5nIG91dHB1dCBmcmFtZS4nKTsgLy8gVW5jb21tZW50IHRoaXMgbGluZSB0byBkZWJ1ZyBvdXRwdXQgYnVmZmVyLgoJCQl9CgkJfQoJCXRoaXMucHJvY2Vzc19ub3RpZnkoKTsKCQlyZXR1cm4gdHJ1ZTsKCX0KCglzdGF0aWMgd3JpdGVfb3V0cHV0KGRlc3QsIHNvdXJjZSkgewoJCWNvbnN0IGNoYW5uZWxzID0gZGVzdC5sZW5ndGg7CgkJZm9yIChsZXQgY2ggPSAwOyBjaCA8IGNoYW5uZWxzOyBjaCsrKSB7CgkJCWZvciAobGV0IHNhbXBsZSA9IDA7IHNhbXBsZSA8IGRlc3RbY2hdLmxlbmd0aDsgc2FtcGxlKyspIHsKCQkJCWRlc3RbY2hdW3NhbXBsZV0gPSBzb3VyY2Vbc2FtcGxlICogY2hhbm5lbHMgKyBjaF07CgkJCX0KCQl9Cgl9CgoJc3RhdGljIHdyaXRlX2lucHV0KGRlc3QsIHNvdXJjZSkgewoJCWNvbnN0IGNoYW5uZWxzID0gc291cmNlLmxlbmd0aDsKCQlmb3IgKGxldCBjaCA9IDA7IGNoIDwgY2hhbm5lbHM7IGNoKyspIHsKCQkJZm9yIChsZXQgc2FtcGxlID0gMDsgc2FtcGxlIDwgc291cmNlW2NoXS5sZW5ndGg7IHNhbXBsZSsrKSB7CgkJCQlkZXN0W3NhbXBsZSAqIGNoYW5uZWxzICsgY2hdID0gc291cmNlW2NoXVtzYW1wbGVdOwoJCQl9CgkJfQoJfQp9CgpyZWdpc3RlclByb2Nlc3NvcignZ29kb3QtcHJvY2Vzc29yJywgR29kb3RQcm9jZXNzb3IpOwo="})[name],
+  fetch(name){
+    if(!Object.hasOwn(DATA,name))return fetch(name);
+    if(!fetching.has(name)){
+      const info=DATA[name];
+      const chunks=info.parts.map(p=>part(p).then(data=>({data}),error=>({error})));
+      let i=0;
+      const stream=new ReadableStream({async pull(controller){
+        if(i===chunks.length){controller.close();return}
+        const index=i++, result=await chunks[index];chunks[index]=null;
+        if(result.error)controller.error(result.error);else controller.enqueue(result.data)
+      }});
+      const bytes=stream.pipeThrough(new DecompressionStream('gzip'));
+      const kind=name.endsWith('.wasm')?'application/wasm':'application/octet-stream';
+      fetching.set(name,new Response(bytes,{headers:{'Content-Type':kind,'Content-Length':String(info.size)}}));
+    }
+    return Promise.resolve(fetching.get(name));
+  }
+};
+function send(...args){if(callback&&!lost)callback(...args)}
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+async function fullscreen(){
+  try{
+    const el=document.documentElement;
+    if(isFull()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(!req)throw Error('fullscreen');
+    await req.call(el);
+    if(touch&&screen.orientation?.lock)try{await screen.orientation.lock('landscape')}catch{}
+  }catch{notify('浏览器未开启全屏，仍可在页面内游玩')}
+}
+function sync(){
+  $('keys').setAttribute('aria-pressed',String(touch));
+  $('big').title=isFull()?'退出全屏':'切换全屏';
+  $('tools').hidden=lost||playing&&(!['title','pause','settings','result','curtain'].includes(scene));
+  $('fight').hidden=lost||!playing||!touch||scene!=='fight';
+  $('rotate').hidden=lost||!playing||!portrait.matches||!touch;
+  $('fight').querySelector('[data-key="next"]').hidden=![2,3,6,8].includes(chapter);
+  if(!$('rotate').hidden&&scene==='fight')queueMicrotask(()=>send('blur'))
+}
+function focus(){if(playing&&!lost)canvas.focus({preventScroll:true})}
+function allowAudio(){
+  if(!lost&&!document.hidden&&audioUrl&&music.paused)music.play().catch(()=>{})
+}
+function changeAudio(name){
+  if(!/^(wax|act[2-8]|lorde)$/.test(name))return;
+  const file='score-'+name+'.m4a';
+  if(audioUrl!==file){
+    music.pause();music.src=localUrl(file,'audio/mp4');audioUrl=file;
+    music.volume=0;music.loop=true;
+  }else if(music.readyState)music.currentTime=0;
+  allowAudio()
+}
+window.GuignolWeb={
+  connectStage(fn){callback=fn;return touch},
+  isMobileDisplay(){return phoneGPU},
+  report(rate,width,profile){
+    const info=$('frameInfo');
+    const size=width+'×'+Math.round(width*9/16);
+    const output=canvas.width+'×'+canvas.height;
+    const quality=['流畅','自适应','精细'][profile];
+    info.dataset.render=size;
+    info.dataset.output=output;
+    info.dataset.profile=String(profile);
+    info.dataset.rate=String(rate);
+    info.textContent=[(rate||'–')+' FPS',quality,'3D '+size,...(size===output?[]:['界面 '+output])].join('　·　')
+  },
+  music:changeAudio,
+  gain(v){music.volume=Math.max(0,Math.min(1,v));music.muted=v<=0},
+  readSave(){try{return localStorage.getItem(SAVE)||''}catch{return ''}},
+  writeSave(data){
+    try{localStorage.setItem(SAVE,data);return true}
+    catch{if(!saveFault){notify('浏览器限制了本地存储，离开前请注意进度可能丢失',6000);saveFault=true}return false}
+  },
+  scene(id,n){
+    release(false);
+    scene=id;chapter=n;
+    body.dataset.scene=id;body.dataset.act=n;sync()
+  },
+  isFull,fullscreen,home(){location.reload()},
+  warming(){progress('正在准备主菜单',97)},
+  exhibit(wait){
+    if(wait)notify('正在准备动作鉴赏，首次载入需要片刻…',120000);
+    else{clearTimeout(noticeId);$('status').hidden=true}
+  },
+  ready(){
+    clearTimeout(failTimer);$('status').hidden=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(lost)return;
+      progress('剧场已就绪',100);clearTimeout(failTimer);playing=true;loading=false;
+      body.dataset.playing='';$('launch').hidden=true;
+      sync();focus();allowAudio();
+    }))
+  }
+};
+async function start(){
+  if(started)return;
+  started=true;loading=true;
+  $('first').hidden=true;$('load').hidden=false;
+  progress('检查运行环境',1);
+  
+  if(!('DecompressionStream' in window)||!window.WebAssembly){stop('请在新版浏览器里打开，当前环境缺少网页游戏组件。');return}
+  if(!window.Engine||Engine.getMissingFeatures({threads:false}).length){stop('当前浏览器未启用 WebGL 2。请开启硬件加速，或换新版浏览器打开。');return}
+  fitScreen();
+  changeAudio('wax');
+  if(touch&&!isFull()&&portrait.matches)fullscreen();
+  try{
+    failTimer=setTimeout(()=>{if(loading)$('message').textContent='首次启动需要片刻，请稍候'},25000);
+    const sizes=Object.fromEntries(Object.entries(DATA).map(([n,d])=>[n,d.size]));
+    engine=new Engine({canvas,executable:'index',canvasResizePolicy:0,focusCanvas:true,experimentalVK:false,locale:'zh_CN',fileSizes:sizes,ensureCrossOriginIsolationHeaders:false,
+      onExit(){if(!lost)stop('游戏已退出。')},onPrintError(...a){console.error(...a)}
+    });
+    progress('准备剧场',3);
+    await Promise.all([engine.init('index'),engine.preloadFile('index.pck','index.pck')]);
+    fetching.clear();progress('正在布置舞台',94);
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    await engine.start({args:['--main-pack','index.pck']});
+    setTimeout(()=>{if(!playing&&!lost)stop('剧场未能启动，请关闭其他大型页面后重试。')},35000);
+  }catch(e){console.error(e);stop(EMBEDDED?'无法展开资源，请使用最新版桌面浏览器打开完整文件。':'资源加载失败。请检查网络，或下载完整 ZIP 解压后打开 index.html。')}
+}
+$('start').onclick=start;
+$('retry').onclick=()=>location.reload();
+$('keys').onclick=()=>{release(true);touch=!touch;send('touch',touch);sync();focus();notify(touch?'战斗时将显示触屏按键':'已收起触屏按键',1700)};
+$('big').onclick=()=>{fullscreen();focus()};
+$('turn').onclick=async()=>{if(!isFull())await fullscreen();if(screen.orientation?.lock)try{await screen.orientation.lock('landscape')}catch{}sync()};
+$('close').onclick=()=>$('dialog').close();
+for(const id of ['help','credit'])$(id).onclick=()=>{
+  $('manual').hidden=id!=='help';$('about').hidden=id==='help';$('dialog').showModal();$('dialog').scrollTop=0
+};
+$('dialog').addEventListener('click',ev=>{if(ev.target===$('dialog'))$('dialog').close()});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!started&&!$('dialog').open&&event.target===body){event.preventDefault();start();return}
+ if(!playing||lost)return;
+ if(event.code==='F2'){
+   event.preventDefault();event.stopImmediatePropagation();
+   if(!event.repeat)$('frameInfo').hidden=!$('frameInfo').hidden;
+   return
+ }
+ if(['Tab','Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(event.code))event.preventDefault();
+ if(event.key==='F11'){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)fullscreen()}
+ if(event.code==='KeyP'&&!event.repeat&&['fight','pause'].includes(scene)){event.preventDefault();send('back')}
+},true);
+document.addEventListener('fullscreenchange',()=>{sync();requestFit();focus();send('fullscreen')});
+portrait.addEventListener('change',sync);
+window.addEventListener('blur',()=>{release(true);send('blur')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();release(true);send('blur')}else{allowAudio();focus()}});
+document.addEventListener('pointerdown',allowAudio,{passive:true,capture:true});
+document.addEventListener('keydown',allowAudio,{passive:true,capture:true});
+canvas.addEventListener('webglcontextlost',()=>stop('图形环境被暂停，请关闭其他大型页面后重新载入。'));
+canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+window.addEventListener('error',e=>{if((loading||playing)&&!lost&&/RuntimeError|out of memory|memory access out of bounds|abort\(/i.test(e.message))stop('游戏无法继续运行，请关闭其他大型页面后重试。')});
+const pointers=new Map(), ring=$('ring'), dot=ring.firstElementChild;
+function homeStick(){dot.style.transform='';ring.classList.remove('run')}
+function release(flush){
+ for(const pointer of pointers.values())pointer.target.classList.remove('active');
+ pointers.clear();homeStick();
+ if(flush)send('release')
+}
+function trackPointer(e){
+ const p=pointers.get(e.pointerId);if(!p)return;
+ if(p.key==='stick'){
+   const box=ring.getBoundingClientRect(), radius=box.width*.445, dx=(e.clientX-box.left-box.width/2)/radius, dy=(e.clientY-box.top-box.height/2)/radius;
+   const mag=Math.hypot(dx,dy), run=mag>1.23, scale=mag<.12?0:Math.min(1,(mag-.12)/.66)/mag;
+   dot.style.transform='translate('+dx/Math.max(1,mag)*radius*.76+'px,'+dy/Math.max(1,mag)*radius*.76+'px)';
+   ring.classList.toggle('run',run);send('stick',dx*scale,dy*scale,run)
+ }else if(p.key==='aim'){
+   const zoom=1600/canvas.getBoundingClientRect().width;
+   send('aim',(e.clientX-p.x)*zoom,(e.clientY-p.y)*zoom);p.x=e.clientX;p.y=e.clientY
+ }
+}
+function endPointer(e){
+ const p=pointers.get(e.pointerId);if(!p)return;
+ pointers.delete(e.pointerId);p.target.classList.remove('active');
+ if(p.key==='stick'){homeStick();send('stick',0,0,false)}
+ else if(p.key!=='aim')send('lift',p.key);
+}
+$('fight').addEventListener('pointerdown',e=>{
+ if(!playing||!touch)return;
+ const target=e.target.closest('[data-key],#stick,#aim');if(!target)return;
+ const key=target.dataset.key||target.id;
+ e.preventDefault();e.stopPropagation();focus();
+ if([...pointers.values()].some(p=>p.key===key))return;
+ target.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{key,target,x:e.clientX,y:e.clientY});
+ target.classList.add('active');
+ if(key==='stick'||key==='aim')trackPointer(e);else send('press',key)
+});
+$('fight').addEventListener('pointermove',trackPointer);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('fight').addEventListener(type,endPointer);
+$('fight').addEventListener('contextmenu',e=>e.preventDefault());
+if(EMBEDDED){
+ const view=$('notices').querySelector('a');
+ view.href=URL.createObjectURL(new Blob([document.querySelector('#local-credits').content.firstElementChild.outerHTML],{type:'text/html;charset=utf-8'}))
+}
+sync();
+</script>
+</body></html>
